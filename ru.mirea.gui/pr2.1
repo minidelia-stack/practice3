@@ -1,0 +1,31 @@
+package ru.mirea.gui;
+
+public class Main {
+    public static void main(String[] args) {
+        F f = new F();
+        System.out.println("1: " + f.i);
+        System.out.println("2: " + f.s);
+        System.out.print("3: ");
+        f.imethod();
+        System.out.print("4: ");
+        f.smethod();
+        System.out.println("5: F.i is not allowed");
+        System.out.println("6: " + F.s);
+        System.out.println("7: F.imethod() is not allowed");
+        System.out.print("8: ");
+        F.smethod();
+    }
+}
+
+class F {
+    int i;
+    static String s;
+
+    void imethod() {
+        System.out.println("imethod called");
+    }
+
+    static void smethod() {
+        System.out.println("smethod called");
+    }
+}
