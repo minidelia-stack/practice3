@@ -1,0 +1,94 @@
+package ru.mirea.gui;
+
+import java.awt.*;
+import javax.swing.*;
+import java.util.Random;
+
+public class ShapesFrame extends JFrame {
+    Shape[] shapes = new Shape[20];
+
+    public ShapesFrame() {
+        super("20 random shapes");
+        createGUI();
+    }
+
+    public void createGUI() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        Random random = new Random();
+        for (int i = 0; i < shapes.length; i++) {
+            Color color = new Color(random.nextInt(256),
+                    random.nextInt(256), random.nextInt(256));
+            int x = 15 + (i % 5) * 115 + random.nextInt(25);
+            int y = 15 + (i / 5) * 95 + random.nextInt(20);
+            int type = random.nextInt(3);
+            if (type == 0) shapes[i] = new Circle(color, x, y);
+            if (type == 1) shapes[i] = new Rectangle(color, x, y);
+            if (type == 2) shapes[i] = new Triangle(color, x, y);
+        }
+        add(new DrawingPanel());
+    }
+
+    class DrawingPanel extends JPanel {
+        public DrawingPanel() {
+            setPreferredSize(new Dimension(600, 400));
+            setBackground(Color.WHITE);
+        }
+
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            for (int i = 0; i < shapes.length; i++) {
+                shapes[i].draw(g);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                ShapesFrame frame = new ShapesFrame();
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
+
+class Circle extends Shape {
+    public Circle(Color color, int x, int y) { super(color, x, y); }
+    public void draw(Graphics g) {
+        g.setColor(color);
+        g.fillOval(x, y, 50, 50);
+    }
+}
+
+class Triangle extends Shape {
+    public Triangle(Color color, int x, int y) { super(color, x, y); }
+    public void draw(Graphics g) {
+        g.setColor(color);
+        g.fillPolygon(new int[]{x, x + 30, x + 60},
+                new int[]{y + 50, y, y + 50}, 3);
+    }
+}
+
+abstract class Shape {
+    protected Color color;
+    protected int x;
+    protected int y;
+
+    public Shape(Color color, int x, int y) {
+        this.color = color;
+        this.x = x;
+        this.y = y;
+    }
+
+    public abstract void draw(Graphics g);
+}
+
+class Rectangle extends Shape {
+    public Rectangle(Color color, int x, int y) { super(color, x, y); }
+    public void draw(Graphics g) {
+        g.setColor(color);
+        g.fillRect(x, y, 65, 45);
+    }
+}
