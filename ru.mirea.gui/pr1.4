@@ -1,0 +1,64 @@
+package ru.mirea.gui;
+
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class AnimationFrame extends JFrame {
+    public AnimationFrame(String[] args) {
+        super("Frame animation");
+        createGUI(args);
+    }
+
+    public void createGUI(String[] args) {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        String path = "assets/animation.png";
+        if (args.length > 0) path = args[0];
+        ImageIcon icon = new ImageIcon(path);
+        if (icon.getIconWidth() <= 0 || icon.getIconWidth() % 4 != 0) {
+            add(new JLabel("Cannot open a strip of 4 frames"));
+        } else {
+            add(new AnimationPanel(icon));
+        }
+    }
+
+    class AnimationPanel extends JPanel {
+        Image image;
+        int frame = 0;
+        int width;
+        int height;
+        Timer timer;
+
+        public AnimationPanel(ImageIcon icon) {
+            image = icon.getImage();
+            width = icon.getIconWidth() / 4;
+            height = icon.getIconHeight();
+            setPreferredSize(new Dimension(width, height));
+            timer = new Timer(180, new ActionListener() {
+                public void actionPerformed(ActionEvent e) {
+                    frame = (frame + 1) % 4;
+                    repaint();
+                }
+            });
+            timer.start();
+        }
+
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            int x = frame * width;
+            g.drawImage(image, 0, 0, width, height,
+                    x, 0, x + width, height, this);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                AnimationFrame frame = new AnimationFrame(args);
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
