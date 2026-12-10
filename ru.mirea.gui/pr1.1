@@ -1,0 +1,67 @@
+package ru.mirea.gui;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class FootballFrame extends JFrame {
+    int milan = 0;
+    int madrid = 0;
+    JLabel result = new JLabel("Result: 0 X 0", JLabel.CENTER);
+    JLabel scorer = new JLabel("Last Scorer: N/A", JLabel.CENTER);
+    JLabel winner = new JLabel("Winner: DRAW", JLabel.CENTER);
+
+    public FootballFrame() {
+        super("Football");
+        createGUI();
+    }
+
+    public void createGUI() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        JPanel panel = new JPanel(new GridLayout(5, 1, 5, 5));
+        panel.setPreferredSize(new Dimension(400, 240));
+        panel.setBackground(Color.WHITE);
+
+        JButton button1 = new JButton("AC Milan");
+        JButton button2 = new JButton("Real Madrid");
+        panel.add(button1);
+        panel.add(button2);
+        panel.add(result);
+        panel.add(scorer);
+        panel.add(winner);
+
+        button1.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                milan++;
+                updateResult("AC Milan");
+            }
+        });
+        button2.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                madrid++;
+                updateResult("Real Madrid");
+            }
+        });
+        add(panel);
+    }
+
+    void updateResult(String team) {
+        result.setText("Result: " + milan + " X " + madrid);
+        scorer.setText("Last Scorer: " + team);
+        String name = "DRAW";
+        if (milan > madrid) name = "AC Milan";
+        if (madrid > milan) name = "Real Madrid";
+        winner.setText("Winner: " + name);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                FootballFrame frame = new FootballFrame();
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
