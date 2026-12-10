@@ -1,0 +1,94 @@
+package ru.mirea.gui;
+
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class KeyCalculatorFrame extends JFrame {
+    JTextField display = new JTextField("0");
+    double value = 0;
+    String operation = "";
+    boolean newNumber = true;
+
+    public KeyCalculatorFrame() {
+        super("Simple Calculator");
+        createGUI();
+    }
+
+    public void createGUI() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        display.setEditable(false);
+        display.setHorizontalAlignment(JTextField.RIGHT);
+        display.setFont(new Font("SansSerif", Font.PLAIN, 24));
+        add(display, BorderLayout.NORTH);
+
+        JPanel panel = new JPanel(new GridLayout(4, 4, 5, 5));
+        panel.setPreferredSize(new Dimension(360, 220));
+        String[] keys = {"7", "8", "9", "/", "4", "5", "6", "*",
+                "1", "2", "3", "-", "0", ".", "=", "+"};
+        for (int i = 0; i < keys.length; i++) {
+            JButton button = new JButton(keys[i]);
+            button.addActionListener(new KeyListener());
+            panel.add(button);
+        }
+        add(panel, BorderLayout.CENTER);
+    }
+
+    class KeyListener implements ActionListener {
+        public void actionPerformed(ActionEvent e) {
+            String key = e.getActionCommand();
+            if ("0123456789.".contains(key)) {
+                if (newNumber) {
+                    display.setText(key.equals(".") ? "0." : key);
+                    newNumber = false;
+                } else if (!key.equals(".") || !display.getText().contains(".")) {
+                    if (display.getText().equals("0") && !key.equals(".")) {
+                        display.setText(key);
+                    } else {
+                        display.setText(display.getText() + key);
+                    }
+                }
+                return;
+            }
+            if (display.getText().equals("Error")) return;
+            if (newNumber && !operation.isEmpty() && !key.equals("=")) {
+                operation = key;
+                return;
+            }
+            double number = Double.parseDouble(display.getText());
+            if (operation.isEmpty()) {
+                value = number;
+            } else if (!newNumber) {
+                if (operation.equals("/") && number == 0) {
+                    display.setText("Error");
+                    operation = "";
+                    newNumber = true;
+                    return;
+                }
+                if (operation.equals("+")) value += number;
+                if (operation.equals("-")) value -= number;
+                if (operation.equals("*")) value *= number;
+                if (operation.equals("/")) value /= number;
+            }
+            if (!Double.isFinite(value)) {
+                display.setText("Error");
+                operation = "";
+            } else {
+                display.setText(Double.toString(value));
+                operation = key.equals("=") ? "" : key;
+            }
+            newNumber = true;
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                KeyCalculatorFrame frame = new KeyCalculatorFrame();
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
