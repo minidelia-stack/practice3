@@ -1,0 +1,50 @@
+package ru.mirea.gui;
+
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class CountryFrame extends JFrame {
+    String[] countries = {"Australia", "China", "England", "Russia"};
+    String[] information = {
+            "Australia: capital Canberra; region Oceania.",
+            "China: capital Beijing; region East Asia.",
+            "England: capital London; part of the United Kingdom.",
+            "Russia: capital Moscow; Europe and Asia."
+    };
+    JComboBox<String> list = new JComboBox<String>(countries);
+    JTextArea text = new JTextArea(5, 35);
+
+    public CountryFrame() {
+        super("Hello Swing");
+        createGUI();
+    }
+
+    public void createGUI() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        text.setEditable(false);
+        text.setLineWrap(true);
+        text.setWrapStyleWord(true);
+        text.setText(information[0]);
+
+        list.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                text.setText(information[list.getSelectedIndex()]);
+            }
+        });
+
+        add(list, BorderLayout.NORTH);
+        add(new JScrollPane(text), BorderLayout.CENTER);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                CountryFrame frame = new CountryFrame();
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
