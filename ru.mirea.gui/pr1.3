@@ -1,0 +1,40 @@
+package ru.mirea.gui;
+
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class ImageFrame extends JFrame {
+    public ImageFrame(String[] args) {
+        super("Image viewer");
+        createGUI(args);
+    }
+
+    public void createGUI(String[] args) {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        JLabel label = new JLabel("Image path is not specified", JLabel.CENTER);
+        if (args.length > 0) {
+            ImageIcon icon = new ImageIcon(args[0]);
+            if (icon.getIconWidth() > 0) {
+                label.setText("");
+                label.setIcon(icon);
+            } else {
+                label.setText("Cannot open image: " + args[0]);
+            }
+        }
+        JScrollPane scroll = new JScrollPane(label);
+        scroll.setPreferredSize(new Dimension(500, 350));
+        add(scroll);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                ImageFrame frame = new ImageFrame(args);
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
