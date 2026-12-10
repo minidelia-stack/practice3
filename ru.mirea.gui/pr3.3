@@ -1,0 +1,111 @@
+package ru.mirea.gui;
+
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+public class EditorFrame extends JFrame {
+    JTextArea text = new JTextArea(10, 36);
+
+    public EditorFrame() {
+        super("Hello Swing");
+        createGUI();
+    }
+
+    public void createGUI() {
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JMenuBar bar = new JMenuBar();
+        JMenu file = new JMenu("Файл");
+        JMenu edit = new JMenu("Правка");
+        JMenu help = new JMenu("Справка");
+
+        JMenuItem save = new JMenuItem("Сохранить");
+        JMenuItem exit = new JMenuItem("Выйти");
+        JMenuItem copy = new JMenuItem("Копировать");
+        JMenuItem cut = new JMenuItem("Вырезать");
+        JMenuItem paste = new JMenuItem("Вставить");
+        JMenuItem about = new JMenuItem("О программе");
+
+        file.add(save);
+        file.add(exit);
+        edit.add(copy);
+        edit.add(cut);
+        edit.add(paste);
+        help.add(about);
+        bar.add(file);
+        bar.add(edit);
+        bar.add(help);
+        setJMenuBar(bar);
+
+        JPanel buttons = new JPanel(new GridLayout(1, 2, 5, 5));
+        JButton button1 = new JButton("Очистить");
+        JButton button2 = new JButton("Пример");
+        buttons.add(button1);
+        buttons.add(button2);
+        add(buttons, BorderLayout.NORTH);
+        add(new JScrollPane(text), BorderLayout.CENTER);
+
+        button1.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                text.setText("");
+            }
+        });
+        button2.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                text.setText("This is the area you can write text.");
+            }
+        });
+        copy.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) { text.copy(); }
+        });
+        cut.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) { text.cut(); }
+        });
+        paste.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) { text.paste(); }
+        });
+        exit.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) { dispose(); }
+        });
+        about.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                JOptionPane.showMessageDialog(EditorFrame.this,
+                        "Simple text editor. Divaeva I. A.");
+            }
+        });
+        save.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                JFileChooser chooser = new JFileChooser();
+                int answer = chooser.showSaveDialog(EditorFrame.this);
+                if (answer == JFileChooser.APPROVE_OPTION) {
+                    try {
+                        saveText(chooser.getSelectedFile().toPath());
+                        JOptionPane.showMessageDialog(EditorFrame.this, "Saved");
+                    } catch (java.io.IOException ex) {
+                        JOptionPane.showMessageDialog(EditorFrame.this,
+                                "Cannot save file", "Error",
+                                JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            }
+        });
+    }
+
+    public void saveText(java.nio.file.Path path)
+            throws java.io.IOException {
+        java.nio.file.Files.write(path,
+                text.getText().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                EditorFrame frame = new EditorFrame();
+                frame.pack();
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
+    }
+}
